@@ -1,0 +1,37 @@
+function createMilitarySurveyForm() {
+  // 1. 取得當前試算表與資料
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  
+  // 2. 建立新的 Google 表單
+  var form = FormApp.create('軍校生手機使用調查');
+  form.setDescription('本問卷旨在統計軍校生手機使用情形，作為管理制度之參考。');
+  
+  // 3. 逐行讀取題目 (跳過第一列標題)
+  for (var i = 1; i < data.length; i++) {
+    var title = data[i];    // 題目內容
+    var type = data[i][1];     // 題目類型
+    var options = data[i][2];  // 選項 (字串)
+    var isRequired = (data[i][3] === '是'); // 是否必填
+    
+    if (type === 'Radio') {
+      // 建立單選按鈕 (Radio Button)
+      var choices = options.split(',').map(function(s) { return s.trim(); });
+      form.addMultipleChoiceItem()
+          .setTitle(title)
+          .setChoiceValues(choices)
+          .setRequired(isRequired);
+          
+    } else if (type === 'Paragraph') {
+      // 建立長文本開放式問答
+      form.addParagraphTextItem()
+          .setTitle(title)
+          .setRequired(isRequired);
+    }
+  }
+  
+  // 4. 輸出表單連結
+  Logger.log('表單已成功建立！');
+  Logger.log('編輯連結: ' + form.getEditUrl());
+  Logger.log('填答連結: ' + form.getPublishedUrl());
